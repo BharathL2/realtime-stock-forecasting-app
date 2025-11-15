@@ -1,0 +1,77 @@
+import React, { useEffect, useMemo, useState } from 'react'
+import Navbar from './components/Navbar'
+import Hero from './components/Hero'
+import FeatureCards from './components/FeatureCards'
+import FeaturedGrid from './components/FeaturedGrid'
+import Footer from './components/Footer'
+import { API_BASE } from './lib/config'
+
+export default function App() {
+  // Featured symbols (use US tickers by default for yfinance)
+  const [symbols] = useState(['AAPL', 'MSFT', 'GOOGL'])
+  const [sparkMap, setSparkMap] = useState({}) // symbol -> [values]
+  const [cards, setCards] = useState([])
+
+  // Fetch historical closes and compute 30-point sparkline per symbol
+  useEffect(() => {
+    async function run() {
+      try {
+        const url = `${API_BASE}/api/historical?symbols=${encodeURIComponent(symbols.join(','))}&range=1y`
+        const res = await fetch(url)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const js = await res.json()
+        const out = {}
+        for (const sym of js.symbols || []) {
+          const rows = js.data?.[sym] || []
+          const closes = rows.map(r => Number(r.close)).filter(n => Number.isFinite(n))
+          // last 30 points
+          out[sym] = closes.slice(-30)
+        }
+        setSparkMap(out)
+      } catch (e) {
+        // Non-fatal: keep placeholders
+        console.warn('sparkline fetch failed', e)
+      }
+    }
+    run()
+  }, [symbols])
+
+  // Build card props (placeholder pricing; replace with live API/WS later)
+  const featured = useMemo(() => {
+    const base = [
+      { symbol: 'AAPL', name: 'Apple Inc.' },
+      { symbol: 'MSFT', name: 'Microsoft Corp.' },
+      { symbol: 'GOOGL', name: 'Alphabet Inc.' },
+    ]
+    return base.map(b => ({
+      ...b,
+      price: Number((100 + Math.random() * 100).toFixed(2)),
+      changePct: Number(((Math.random() - 0.5) * 2).toFixed(2)),
+      stats: { aiReturn30d: `+${(Math.random() * 4).toFixed(1)}%`, risk: 'Moderate' },
+      sparkline: sparkMap[b.symbol] || undefined,
+    }))
+  }, [sparkMap])
+  useEffect(() => setCards(featured), [featured])
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
+        <Hero />
+        <div className="mt-6">
+          <FeatureCards />
+        </div>
+  <FeaturedGrid items={cards} />
+
+        {/* Integration notes: */}
+        <div className="mt-8 text-xs text-muted">
+          <p>Wire live WebSocket: <code>ws://localhost:8000/ws/live/{{symbol}}</code> to receive <code>{`{ timestamp, price, prediction }`}</code>.</p>
+          <p>Replace sparkline placeholder data in StockCard with real series from your API or /api/historical_full.</p>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  )
+}

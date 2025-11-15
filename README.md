@@ -1,122 +1,165 @@
-[![DOI](https://zenodo.org/badge/742607049.svg)](https://zenodo.org/doi/10.5281/zenodo.10498988)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/blob/master/LICENSE)
-[![Code Coverage](https://codecov.io/gh/NCSU-Fall-2022-SE-Project-Team-11/XpensAuditor---Group-11/branch/main/graphs/badge.svg)](https://codecov.io)
-![GitHub contributors](https://img.shields.io/badge/Contributors-1-brightgreen)
-[![Documentation Status](https://readthedocs.org/projects/ansicolortags/badge/?version=latest)](https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/edit/master/README.md)
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)
-![GitHub issues](https://img.shields.io/github/issues/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)
-![GitHub closed issues](https://img.shields.io/github/issues-closed/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)
-[![GitHub Repo Size](https://img.shields.io/github/repo-size/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis.svg)](https://img.shields.io/github/repo-size/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis.svg)
-[![GitHub last commit](https://img.shields.io/github/last-commit/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)](https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/commits/master)
-![GitHub language count](https://img.shields.io/github/languages/count/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)
-[![Commit Acitivity](https://img.shields.io/github/commit-activity/m/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)](https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)
-[![Code Size](https://img.shields.io/github/languages/code-size/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)](mpp-backend)
-![GitHub forks](https://img.shields.io/github/forks/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis?style=social)
-![GitHub stars](https://img.shields.io/github/stars/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis?style=social)
-![GitHub watchers](https://img.shields.io/github/watchers/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis?style=social)
+# realtime-stock-forecasting-app
 
-# Stock-Market-Prediction-Web-App-using-Machine-Learning
-**Stock Market Prediction** Web App based on **Machine Learning** and **Sentiment Analysis** of Tweets **(API keys included in code)**. The front end of the Web App is based on **Flask** and **Wordpress**. The App forecasts stock prices of the next seven days for any given stock under **NASDAQ** or **NSE** as input by the user. Predictions are made using three algorithms: **ARIMA, LSTM, Linear Regression**. The Web App combines the predicted prices of the next seven days with the **sentiment analysis of tweets** to give recommendation whether the price is going to rise or fall.
+Fast, pluggable realtime stock price forecasting with a Python FastAPI backend and a lightweight React frontend.
 
-<!-- TABLE OF CONTENTS -->
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li><a href="#system-description-and-functions">System Description and Functions</a></li>
-    <li><a href="#built-with">Built With</a></li>
-    <li><a href="#installation">Installation</a></li>
-    <li><a href="#authors">Authors</a></li>
-    <li><a href="#links">Links</a></li>
-  </ol>
-</details>
+## Overview
 
-## System Description and Functions
-**Demo Video:** <br/>
-[<img src="https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/blob/master/screenshots/banner.png">](https://www.youtube.com/watch?v=xnq7mBdJAJk "Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis")<br/><br/>
-**Screenshots:** <br/>
-<img src="https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/blob/master/screenshots/banner.png">
-<img src="https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/blob/master/screenshots/banner2.PNG">
-<img src="https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/blob/master/screenshots/11-resuts.png" width="750">
-<img src="https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/blob/master/screenshots/wp-admin.PNG" width="750">
+realtime-stock-forecasting-app provides a simple, extensible foundation for streaming live quotes, fetching historical data, and producing quick forecasts using scikit-learn. It is designed to be easy to run locally with Docker or directly with Python, and to be extended with your own data sources and models.
 
-**Admin Creds:** <br/>
-Username: admin <br/>
-Email Address: stockpredictorapp@gmail.com <br/>
-Password: Samplepass@123 <br/>
+## Features
 
-There are two roles in the system: **Admin** and **User**.<br/><br/>
-Users can:<br/>
-<ol>
-    <li>Register and Login </li>
-    <li>Check Real Time stock prices</li>
-    <li>Read recent news about different stocks</li>
-    <li>Currency Converter</li>
-    <li>Edit or delete their own profile</li>
-    <li>Educate the user about stocks</li>
-    <li>Download list of stock tickers</li>
-    <li>Predict Stock prices for the next 7 days for all NASDAQ and NSE stocks</li>
-</ol>
+- Realtime stream over WebSocket: price ticks and on-the-fly predictions
+- Historical data via yfinance with TwelveData fallback
+- Scikit-learn baseline model with handy technical features (SMA, EMA, returns, rolling std, RSI)
+- REST prediction endpoint for ad-hoc forecasts
+- React frontend with a live dual-line chart (price vs prediction)
+- Dockerized backend and frontend with a one-command compose setup
+- Basic tests and CI pipeline
 
-Admin can:<br/>
-<ol>
-    <li>Create, Retrieve, Update Delete Users.</li>
-    <li>Manually trigger emails.</li>
-    <li>Register and Login </li>
-    <li>Check Real Time stock prices</li>
-    <li>Read recent news about different stocks</li>
-    <li>Currency Converter</li>
-    <li>Edit or delete their own profile</li>
-    <li>Educate the user about stocks</li>
-    <li>Download list of stock tickers</li>
-    <li>Predict Stock prices for the next 7 days for all NASDAQ and NSE stocks</li>
-</ol>
+## Architecture
 
-## Built With
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Javascript](https://img.shields.io/badge/JavaScript-323330?style=for-the-badge&logo=javascript&logoColor=F7DF1E)
-![django](https://img.shields.io/badge/Django-20232A?style=for-the-badge&logo=django&logoColor=white)
-![nodejs](https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white)
-![react](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![html](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![css](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![bootstrap](https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white)
-![jquery](https://img.shields.io/badge/jQuery-0769AD?style=for-the-badge&logo=jquery&logoColor=white)
-![wordpress](https://img.shields.io/badge/Wordpress-006699?style=for-the-badge&logo=wordpress&logoColor=white)
-![Keras](https://img.shields.io/badge/Keras-red?style=for-the-badge&logo=keras&logoColor=white)
-![Numpy](https://img.shields.io/badge/Numpy-blue?style=for-the-badge&logo=numpy&logoColor=white)
-![pandas](https://img.shields.io/badge/Pandas-green?style=for-the-badge&logo=pandas&logoColor=white)
+Text diagram of the core components:
 
-## Installation
-1. Install XAMPP server
-2. Download wordpress zip folder from <a href="https://drive.google.com/file/d/1J753gY0Nv6HGSkPngSxrogNghDQnoIlk/view?usp=sharing">this link</a>.
-3. Extract the downloaded zip into ```htdocs``` folder of XAMPP.
-4. Open the ```wp-config.php``` file from the extracted folder and add your phpmyadmin username and password.
-5. Go to phpmyadmin, create a new database called ```wordpress```.
-6. Select this database, go to Operations tab and Import the ```wordpress.sql``` file into this created databse.
-7. Clone the repo, cd into it
-4. Run ```pip install -r requirements.txt```
-5. Run ```python main.py``` to start server.
-7. Go to ```localhost/wordpress``` to access the app.
+```
+[Frontend (React + Chart.js)]
+      |           \
+      | REST       \ WebSocket
+      v              v
+[FastAPI backend] <- subscribe_realtime (async)
+      |
+      | get_historical (cached)
+      v
+[yfinance] --(fallback)--> [TwelveData API]
 
-Find more screenshots in the <b>screenshots folder</b> Or <a href="https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/tree/master/screenshots">click here</a>
+[Model service (scikit-learn)]
+  | predict() | retrain() -> models/model_v{n}.pkl
+```
 
+## Tech Stack
 
-## Authors
-### Kaushik Jadhav
-<ul>
-<li>Github: https://github.com/kaushikjadhav01</li>
-<li>Medium: https://medium.com/@kaushikjadhav01</li>
-<li>LinkedIn: https://www.linkedin.com/in/kaushikjadhav01/</li>
-<li>Portfolio: http://kajadhav.me/</li>
-<li>Linked In: https://www.linkedin.com/in/kajadhav/
-<li>Dev.to: https://dev.to/kaushikjadhav01
-<li>Codesignal: https://app.codesignal.com/profile/kaushik_j_vtc
-<li>Google Scholar: https://scholar.google.com/citations?user=iRYcFi0AAAAJ
-<li>Daily.dev: https://app.daily.dev/kaushikjadhav01
-<li>Google devs: https://developers.google.com/profile/u/kaushikjadhav01
-<li>Stack Overflow: https://stackoverflow.com/users/21890981/kaushik-jadhav
-</ul>
+- Backend: Python, FastAPI, Uvicorn, pandas, numpy, scikit-learn, yfinance, aiohttp
+- Frontend: React, Vite, Chart.js, TailwindCSS
+- Containerization: Docker, docker-compose
+- CI: GitHub Actions, pytest
 
-## Links
-* [Issue tracker](https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis/issues)
-* [Source code](https://github.com/kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis)
+## Realtime Data Flow
+
+1. Frontend opens a WebSocket to `/ws/live/{symbol}`.
+2. Backend polls for latest quote (yfinance first, TwelveData if needed) every ~1s.
+3. For each tick, backend computes a short-horizon prediction and streams `{timestamp, price, prediction}`.
+4. Frontend appends points to a live Chart.js line chart (last 200 samples).
+
+## API Endpoints
+
+- POST `/api/predict`
+  - Request JSON: `{ "symbol": "AAPL", "horizon": 10 }`
+  - Response JSON: `{ "symbol": "AAPL", "horizon": 10, "predictions": [float, ...] }`
+
+- WebSocket `/ws/live/{symbol}`
+  - Outbound messages: `{ "timestamp": "2025-01-01T12:00:00Z", "price": 123.45, "prediction": 123.67 }`
+
+- GET `/api/historical?symbols=AAPL,MSFT&range=5y`
+  - Multi-symbol normalized historical close data (range: `1y` or `5y`).
+  - Response JSON: `{ "range": "5y", "symbols": ["AAPL","MSFT"], "data": { "AAPL": [{"t":"2025-01-01T00:00:00Z","close":123.4}, ...] } }`
+
+- GET `/api/forecast/{symbol}?years=5&interval=monthly`
+  - Naive geometric drift long-term projection (visualization only).
+  - Response JSON: `{ "symbol": "AAPL", "years": 5, "interval": "monthly", "forecast": [{"date":"2026-02-01","price":130.12}, ...] }`
+
+## Quickstart
+
+### Local (Python)
+
+1. Ensure Python 3.10+ is installed.
+2. Install dependencies:
+## Run locally (FastAPI + built-in frontend)
+
+If older packages in `requirements.txt` fail on Python 3.13, use the lean backend set:
+
+1) Optional: create a virtual environment
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\activate
+```
+
+2) Install backend dependencies
+
+```powershell
+pip install -r backend-requirements.txt
+```
+
+3) Start the backend (auto-frees port 8000)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_backend.ps1
+```
+
+4) Open the frontend (served by FastAPI)
+
+```
+http://localhost:8000/frontend
+```
+
+- Use the “Load Historical” button to draw AAPL,MSFT lines
+- Click “Add Forecast” for a dashed 5-year overlay
+- Toggle dark mode in the header
+- A simple live ticker (WebSocket) for the first symbol shows the latest price
+3. Run the backend:
+   - `uvicorn realtime_stock_app.main:app --reload --port 8000`
+4. Frontend (dev):
+  - `cd frontend && npm ci && npm run dev`
+  - Open http://localhost:5173 (dev server) or use Docker for port 3000.
+
+### Docker
+
+1. Copy `.env.example` to `.env` and set `TWELVEDATA_API_KEY` (optional but recommended for fallback data).
+2. Start everything:
+   - `docker compose up --build`
+3. Visit the frontend at http://localhost:3000 and backend at http://localhost:8000.
+
+## Directory Structure
+
+```
+realtime_stock_app/
+  main.py                # FastAPI app (REST + WebSocket)
+  services/
+    data_service.py      # Historical + realtime data fetch with TTL cache
+  models/
+    model_service.py     # Features, predict(), retrain(), model versioning
+frontend/
+  src/App.jsx            # Live chart + controls
+                        # Added multi-symbol compare, range selector, 5Y forecast overlay
+  ...                    # Vite + Tailwind build files
+models/                  # Saved models (model_v{n}.pkl)
+tests/                   # pytest tests for data/model services
+Dockerfile.backend       # Backend container
+Dockerfile.frontend      # Frontend container (nginx serving built app)
+docker-compose.yml       # Orchestrates frontend (3000) + backend (8000)
+.github/workflows/ci.yml # CI for tests + frontend build
+```
+
+## Data Sources
+
+- yfinance (default) for historical and polled quotes
+- TwelveData (fallback) for historical and realtime if yfinance fails
+
+Set `TWELVEDATA_API_KEY` to enable TwelveData fallback. Without it, the app will still work primarily via yfinance. Optional: `DEBUG`, `POLL_INTERVAL`.
+
+## Model Versioning
+
+- Baseline models are saved under `models/model_v{n}.pkl` when calling `retrain()`.
+- The next version number is computed automatically from existing files.
+- You can implement your own strategy (e.g., date-based, Git SHA) by adjusting `model_service.py`.
+
+## Contributing
+
+Contributions are welcome. Please open an issue or pull request. For larger changes, start a discussion to align on design and scope.
+
+## License
+
+This project is licensed under the MIT License. See `LICENSE` for details.
+
+## Acknowledgements
+
+Derived from: kaushikjadhav01/Stock-Market-Prediction-Web-App-using-Machine-Learning-And-Sentiment-Analysis

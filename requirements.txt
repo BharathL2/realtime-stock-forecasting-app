@@ -15,3 +15,11 @@ yfinance
 alpha_vantage==2.3.1
 gunicorn
 https://pypi.anaconda.org/berber/simple/tweet-preprocessor/0.5.0/tweet-preprocessor-0.5.0.tar.gz
+fastapi
+uvicorn[standard]
+aiohttp
+joblib
+scikit-learn
+pytest
+pytest-asyncio
+jinja2

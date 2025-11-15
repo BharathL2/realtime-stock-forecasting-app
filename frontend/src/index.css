@@ -1,0 +1,22 @@
+/* Global styles for DeepStock frontend (Tailwind base/components/utilities + small custom utilities) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Hero soft gradient utility */
+.bg-hero-soft {
+  @apply bg-gradient-to-br from-indigo-50 via-slate-50 to-amber-100 dark:from-[#0b1220] dark:via-[#0f1724] dark:to-[#0b1220];
+}
+
+/* Glass card effect */
+.glass-card {
+  @apply backdrop-blur-sm shadow-glass border border-white/40 dark:border-white/10;
+}
+
+/* Smooth theme transition */
+* {
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-surface-light dark:bg-surface-dark text-slate-900 dark:text-slate-100; }

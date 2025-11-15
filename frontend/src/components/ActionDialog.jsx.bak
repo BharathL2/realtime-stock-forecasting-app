@@ -1,0 +1,37 @@
+// ActionDialog component
+// Purpose: Lightweight modal dialog to surface placeholder actions until real backend flows are wired.
+
+import React from "react";
+
+export default function ActionDialog({ open, title, body, onClose }) {
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || "Action dialog"}
+    >
+      <div className="max-w-md w-full rounded-xl bg-card-light dark:bg-card-dark shadow-xl border border-slate-200/70 dark:border-slate-700/70">
+        <div className="border-b border-slate-200/70 dark:border-slate-700/70 px-5 py-4">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {title || "Coming Soon"}
+          </h2>
+        </div>
+        <div className="px-5 py-4 text-sm text-slate-700 dark:text-slate-300">
+          {body || "This interaction is a placeholder. Connect it to backend APIs when ready."}
+        </div>
+        <div className="flex justify-end gap-2 px-5 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary"
+          >
+            Got it
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

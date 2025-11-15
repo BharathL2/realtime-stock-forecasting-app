@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Realtime Stock Forecasting Frontend</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/static/bootstrap.min.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+  <style>
+    :root {
+      --bg: #0e0f13;
+      --panel: #141722;
+      --fg: #e6e8ee;
+      --muted: #9aa3b2;
+      --accent: #5b8cff;
+      --grid: rgba(255,255,255,.08);
+    }
+    [data-theme="light"] {
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --fg: #1a1d29;
+      --muted: #5b6474;
+      --accent: #2d6cdf;
+      --grid: rgba(0,0,0,.08);
+    }
+    html, body { height: 100%; }
+    body { padding: 1.25rem; background: var(--bg); color: var(--fg); }
+  .container-card { max-width: 1200px; margin: 0 auto; background: var(--panel); border-radius: 14px; padding: 1.25rem 1.25rem 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    h1 { font-weight: 700; letter-spacing: .4px; margin-bottom: .25rem; }
+    p.lead { color: var(--muted); margin-bottom: 1rem; }
+    label { color: var(--muted); font-size: .9rem; }
+    input.form-control, select.form-select { background: #0f1320; color: var(--fg); border: 1px solid #252a3a; }
+    input.form-control:focus, select.form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 0.15rem rgba(91,140,255,.25); }
+    .btn-primary { background: var(--accent); border: none; }
+    .btn-secondary { background: #2a2f43; border: 1px solid #3d435d; color: var(--fg); }
+    .btn:disabled { opacity: .7; }
+  .chart-wrapper { position: relative; height: 54vh; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 992px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    #status { font-size: .9rem; color: var(--muted); }
+    .toolbar { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; }
+    .spacer { flex: 1 1 auto; }
+    .toggle {
+      display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .6rem; border-radius: 999px; background: #0f1320; border: 1px solid #252a3a; color: var(--fg);
+    }
+  </style>
+</head>
+<body>
+  <div class="container-card">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <div>
+        <h1 class="mb-1">REALTIME STOCK FORECASTING DEMO</h1>
+        <p class="lead">Multi-symbol historical closes + 5 year monthly forecast overlay. Data from yfinance. Forecast is naive drift path.</p>
+      </div>
+      <label class="toggle"><input type="checkbox" id="themeToggle"> Dark mode</label>
+    </div>
+
+    <form id="control-form" class="toolbar mb-3">
+      <div class="col-auto" style="min-width: 300px;">
+        <label for="symbols" class="form-label">Symbols (comma separated)</label>
+        <input id="symbols" class="form-control" value="AAPL,MSFT" />
+      </div>
+      <div class="col-auto">
+        <label for="range" class="form-label">Range</label>
+        <select id="range" class="form-select">
+          <option value="1y" selected>1 Year</option>
+          <option value="5y">5 Years</option>
+        </select>
+      </div>
+      <div class="spacer"></div>
+      <div class="col-auto">
+        <button id="loadBtn" type="submit" class="btn btn-primary">Load Historical</button>
+      </div>
+      <div class="col-auto">
+        <button id="forecast-btn" type="button" class="btn btn-secondary" disabled>Add Forecast (first symbol)</button>
+      </div>
+    </form>
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <div id="status">Idle.</div>
+      <div id="live" class="small" style="color: var(--muted);"></div>
+    </div>
+    <div class="chart-wrapper mb-2">
+      <canvas id="histChart"></canvas>
+    </div>
+    <div class="grid-2">
+      <div class="chart-wrapper"><canvas id="volChart"></canvas></div>
+      <div class="chart-wrapper"><canvas id="rsiChart"></canvas></div>
+    </div>
+    <div class="small" style="color: var(--muted);">Legend: solid lines = historical closes; dashed line = forecast path.</div>
+  </div>
+
+  <script>
+  const API_BASE = window.location.origin; // assumes same host/port
+  const canvas = document.getElementById('histChart');
+  const ctx = canvas.getContext('2d');
+  const volCtx = document.getElementById('volChart').getContext('2d');
+  const rsiCtx = document.getElementById('rsiChart').getContext('2d');
+    let chart;
+    let forecastLayer; // dataset index for forecast
+  let ws;
+  let fullData = {}; // symbol -> [{t,o,h,l,c,v}]
+
+    function makeLineColor(i) {
+      const palette = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2'];
+      return palette[i % palette.length];
+    }
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.body);
+      return {
+        text: s.getPropertyValue('--fg').trim() || '#e6e8ee',
+        grid: s.getPropertyValue('--grid').trim() || 'rgba(255,255,255,.08)'
+      };
+    }
+
+    function buildChart(datasets) {
+      // Always destroy any existing Chart instance bound to this canvas (guards against duplicate init)
+      const existing = Chart.getChart('histChart');
+      if (existing) existing.destroy();
+      if (chart) { try { chart.destroy(); } catch(_) {} }
+      const colors = getThemeColors();
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: { datasets },
+        options: {
+          responsive: true,
+          interaction: { mode: 'nearest', intersect: false },
+          parsing: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: colors.text } },
+            tooltip: { callbacks: { label: (ctx)=> ctx.dataset.label+': '+ctx.parsed.y.toFixed(2) } }
+          },
+          scales: {
+            x: { type: 'time', time: { unit: 'day' }, grid: { color: colors.grid }, ticks: { color: colors.text } },
+            y: { title: { display: true, text: 'Price', color: colors.text }, beginAtZero: false, grid: { color: colors.grid }, ticks: { color: colors.text } }
+          }
+        }
+      });
+    }
+
+    function buildVolume(symbol) {
+      const existing = Chart.getChart('volChart');
+      if (existing) existing.destroy();
+      const colors = getThemeColors();
+      const points = (fullData[symbol] || []).map(p => ({ x: p.t, y: p.volume || 0 }));
+      new Chart(volCtx, {
+        type: 'bar',
+        data: { datasets: [{ label: `${symbol} Volume`, data: points, backgroundColor: 'rgba(91,140,255,.35)', borderColor: '#5b8cff' }] },
+        options: {
+          responsive: true,
+          scales: {
+            x: { type: 'time', grid: { color: colors.grid }, ticks: { color: colors.text } },
+            y: { grid: { color: colors.grid }, ticks: { color: colors.text } }
+          },
+          plugins: { legend: { labels: { color: colors.text } } }
+        }
+      });
+    }
+
+    function computeRSI(values, period=14) {
+      const rsi = [];
+      let gains = 0, losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const diff = values[i] - values[i-1];
+        if (diff >= 0) gains += diff; else losses += -diff;
+      }
+      gains /= period; losses /= period;
+      rsi[period] = 100 - (100 / (1 + (gains / (losses || 1e-9))));
+      for (let i = period + 1; i < values.length; i++) {
+        const diff = values[i] - values[i-1];
+        const gain = Math.max(diff, 0); const loss = Math.max(-diff, 0);
+        gains = (gains * (period - 1) + gain) / period;
+        losses = (losses * (period - 1) + loss) / period;
+        rsi[i] = 100 - (100 / (1 + (gains / (losses || 1e-9))));
+      }
+      return rsi;
+    }
+
+    function buildRSI(symbol) {
+      const existing = Chart.getChart('rsiChart');
+      if (existing) existing.destroy();
+      const colors = getThemeColors();
+      const series = fullData[symbol] || [];
+      const closes = series.map(p => p.close);
+      const rsiVals = computeRSI(closes, 14);
+      const points = series.map((p, i) => ({ x: p.t, y: rsiVals[i] || null })).filter(pt => pt.y !== null);
+      new Chart(rsiCtx, {
+        type: 'line',
+        data: { datasets: [{ label: `${symbol} RSI(14)`, data: points, borderColor: '#ff5b5b', pointRadius: 0, tension: .1 }] },
+        options: {
+          responsive: true,
+          scales: {
+            x: { type: 'time', grid: { color: colors.grid }, ticks: { color: colors.text } },
+            y: { grid: { color: colors.grid }, ticks: { color: colors.text }, suggestedMin: 0, suggestedMax: 100 }
+          },
+          plugins: { legend: { labels: { color: colors.text } } }
+        }
+      });
+    }
+
+    async function loadHistorical(symbols, range) {
+      setStatus('Loading historical...');
+      setDisabled(true);
+      try {
+        const url = `${API_BASE}/api/historical_full?symbols=${encodeURIComponent(symbols)}&range=${range}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP '+res.status);
+        const json = await res.json();
+        fullData = json.data || {};
+        const sets = [];
+        json.symbols.forEach((sym, i) => {
+          const points = (json.data[sym] || []).map(p => ({ x: p.t, y: p.close }));
+          sets.push({ label: sym, data: points, borderColor: makeLineColor(i), borderWidth: 1.4, pointRadius: 0, tension: 0.15 });
+        });
+        buildChart(sets);
+        // Secondary charts for first symbol
+        const first = json.symbols[0];
+        if (first) { buildVolume(first); buildRSI(first); }
+        setStatus(`Loaded ${json.symbols.length} symbols.`);
+        document.getElementById('forecast-btn').disabled = json.symbols.length === 0;
+      } catch (err) {
+        console.error(err);
+        setStatus('Error loading historical: '+ err.message);
+      } finally {
+        setDisabled(false);
+      }
+    }
+
+    async function addForecast(symbol, years=5) {
+      setStatus('Loading forecast...');
+      setDisabled(true);
+      try {
+        const url = `${API_BASE}/api/forecast/${symbol}?years=${years}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP '+res.status);
+        const json = await res.json();
+        const data = json.forecast.map(p => ({ x: p.date, y: p.price }));
+        const ds = {
+          label: symbol + ' forecast',
+          data,
+          borderColor: '#444',
+          borderDash: [6,4],
+          borderWidth: 1.5,
+          pointRadius: 0,
+          tension: 0.2
+        };
+        chart.data.datasets.push(ds);
+        chart.update();
+        setStatus('Forecast added.');
+      } catch (err) {
+        console.error(err);
+        setStatus('Error loading forecast: '+err.message);
+      } finally {
+        setDisabled(false);
+      }
+    }
+
+    function setStatus(msg) { document.getElementById('status').textContent = msg; }
+    function setDisabled(state) {
+      document.getElementById('loadBtn').disabled = state;
+      document.getElementById('forecast-btn').disabled = state;
+    }
+
+    document.getElementById('control-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const symbols = document.getElementById('symbols').value.trim();
+      const range = document.getElementById('range').value;
+      loadHistorical(symbols, range);
+    });
+
+    document.getElementById('forecast-btn').addEventListener('click', () => {
+      const first = document.getElementById('symbols').value.split(',')[0].trim().toUpperCase();
+      if (!chart || chart.data.datasets.length === 0) { setStatus('Load historical first.'); return; }
+      addForecast(first, 5);
+    });
+
+    // Live WebSocket ticker (simple): connects for first symbol and shows latest tick
+    function connectWS(symbol) {
+      try { if (ws) { ws.close(); } } catch(_) {}
+      const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + `/ws/live/${symbol}`;
+      ws = new WebSocket(url);
+      ws.onopen = () => { document.getElementById('live').textContent = `Live: ${symbol}`; };
+      ws.onmessage = (evt) => {
+        const data = JSON.parse(evt.data);
+        const t = new Date(data.timestamp).toLocaleTimeString();
+        document.getElementById('live').textContent = `Live: ${symbol} ${t} ${Number(data.price).toFixed(2)}`;
+      };
+      ws.onclose = () => { document.getElementById('live').textContent = '' };
+      ws.onerror = () => { document.getElementById('live').textContent = 'Live: error'; };
+    }
+
+    // Theme handling
+    function applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      if (chart) {
+        // Rebuild with fresh colors
+        const datasets = chart.data.datasets;
+        buildChart(datasets);
+      }
+    }
+    const saved = localStorage.getItem('theme') || 'dark';
+    document.getElementById('themeToggle').checked = (saved === 'dark');
+    applyTheme(saved);
+    document.getElementById('themeToggle').addEventListener('change', (e) => {
+      applyTheme(e.target.checked ? 'dark' : 'light');
+    });
+
+    // Initial load
+    loadHistorical('AAPL,MSFT', '1y').then(() => {
+      const first = document.getElementById('symbols').value.split(',')[0].trim().toUpperCase();
+      connectWS(first);
+    });
+  </script>
+</body>
+</html>

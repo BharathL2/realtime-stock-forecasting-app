@@ -1,0 +1,70 @@
+import axios from "axios";
+
+const env = import.meta.env || {};
+const baseURL = env.VITE_API_URL || env.REACT_APP_API_URL || "http://localhost:8000";
+
+const client = axios.create({
+  baseURL,
+  timeout: 10000,
+});
+
+function parseError(error) {
+  if (error.response) {
+    return new Error(
+      `Backend responded with ${error.response.status}: ${error.response.statusText}`
+    );
+  }
+  if (error.request) {
+    return new Error("No response received from backend");
+  }
+  return error instanceof Error ? error : new Error(String(error));
+}
+
+export async function postPredict(symbol, horizon = 10) {
+  const numericHorizon = Number.isFinite(Number(horizon))
+    ? Math.max(1, Number(horizon))
+    : 10;
+  try {
+    const { data } = await client.post("/api/predict", {
+      symbol,
+      horizon: numericHorizon,
+    });
+    return data;
+  } catch (error) {
+    console.warn("postPredict failed", error);
+    throw parseError(error);
+  }
+}
+
+export async function getModelInfo() {
+  try {
+    const { data } = await client.get("/api/model-info");
+    return data;
+  } catch (error) {
+    if (error?.response?.status === 404) {
+      return { model: "LightGBM (v1)" };
+    }
+    console.warn("getModelInfo failed", error);
+    return { model: "LightGBM (v1)", status: "offline" };
+  }
+}
+
+export async function getHistorical(symbol, days = 5) {
+  try {
+    const { data } = await client.get("/api/history", {
+      params: { symbol, days },
+    });
+    return data;
+  } catch (error) {
+    console.warn("getHistorical failed", error);
+    // Provide placeholder data to keep UI stable offline
+    const now = Date.now();
+    const series = Array.from({ length: days }, (_, idx) => ({
+      timestamp: new Date(now - (days - idx) * 86400000).toISOString(),
+      close: 100 + Math.sin(idx / 2) * 2,
+    }));
+    return { symbol, series, placeholder: true };
+  }
+}
+
+export const apiClient = client;

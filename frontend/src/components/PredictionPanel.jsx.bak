@@ -1,0 +1,108 @@
+import React, { useEffect, useState } from "react";
+import { postPredict } from "../api/api";
+
+const STATUS = {
+  idle: "idle",
+  loading: "loading",
+  success: "success",
+  error: "error",
+};
+
+export default function PredictionPanel({ symbol, horizon = 10, autoRun = false }) {
+  const [status, setStatus] = useState(autoRun ? STATUS.loading : STATUS.idle);
+  const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
+
+  const runPrediction = async () => {
+    if (!symbol) return;
+    setStatus(STATUS.loading);
+    setError(null);
+    try {
+      const data = await postPredict(symbol, horizon);
+      const predictions = Array.isArray(data?.predictions)
+        ? data.predictions
+        : data?.prediction
+        ? [data.prediction]
+        : [];
+
+      setResult({
+        ...data,
+        predictions,
+      });
+      setStatus(STATUS.success);
+      console.log("Prediction result", data);
+    } catch (err) {
+      const message = err?.message || "Backend unavailable";
+      setError(message);
+      setStatus(STATUS.error);
+    }
+  };
+
+  useEffect(() => {
+    if (autoRun && symbol) {
+      runPrediction();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRun, symbol, horizon]);
+
+  const currentPrice =
+    result?.current_price ?? result?.currentPrice ?? result?.latestClose;
+  const predictedPrice = Array.isArray(result?.predictions)
+    ? result.predictions[0]
+    : result?.predicted_price ?? result?.predictedPrice ?? result?.prediction;
+  const confidence = result?.confidence ?? result?.probability ?? "—";
+
+  return (
+    <div className="space-y-3 text-sm">
+      <div>
+        <div className="text-xs uppercase tracking-wide text-muted">Symbol</div>
+        <div className="text-base font-semibold">{symbol}</div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+          <div className="text-xs text-muted uppercase">Current</div>
+          <div className="text-lg font-semibold">
+            {currentPrice !== undefined && currentPrice !== null
+              ? Number(currentPrice).toFixed(2)
+              : "—"}
+          </div>
+        </div>
+        <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+          <div className="text-xs text-muted uppercase">Predicted</div>
+          <div className="text-lg font-semibold text-primary">
+            {predictedPrice !== undefined && predictedPrice !== null
+              ? Number(predictedPrice).toFixed(2)
+              : status === STATUS.loading
+              ? "…"
+              : "—"}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <span className="text-xs uppercase tracking-wide text-muted">Confidence</span>
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+          {typeof confidence === "number" ? `${(confidence * 100).toFixed(1)}%` : confidence}
+        </span>
+      </div>
+
+      {status === STATUS.error && (
+        <div className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-700">
+          {error || "Backend unavailable"}
+        </div>
+      )}
+
+      <div className="flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={runPrediction}
+          className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          disabled={status === STATUS.loading}
+        >
+          {status === STATUS.loading ? "Predicting…" : "Predict"}
+        </button>
+      </div>
+    </div>
+  );
+}

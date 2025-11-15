@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+httpx
+numpy
+pandas
+scikit-learn
+joblib
+yfinance
+pydantic
+python-dateutil
+python-dotenv
+pytest
+pytest-asyncio
